@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Emblème AGOOJIYÉ (logo-agoojiye.svg) : « A » laiton centré sur fond bleu nuit.
+     Le « A » occupe x 7..105, y 4..102 dans son repère de 112 ; l'échelle 0,62 et le décalage (19,28 ; 21,14)
+     amènent le centre de cette boîte (56 ; 53) exactement au centre 54 ; 54 de l'icône de 108. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#0B1234" android:pathData="M0,0h108v108h-108z" />
+    <group android:translateX="19.28" android:translateY="21.14" android:scaleX="0.62" android:scaleY="0.62">
+        <path android:fillColor="#533222" android:pathData="M57,5.7 106,103.7H64Q65,92.7 74,86.7L57,52.7 40,86.7Q49,92.7 50,103.7H8Z" />
+        <path android:pathData="M56,4 105,102H63Q64,91 73,85L56,51 39,85Q48,91 49,102H7Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear" android:startX="7" android:startY="4" android:endX="72.66" android:endY="102">
+                    <item android:offset="0" android:color="#805137" />
+                    <item android:offset="0.24" android:color="#B17751" />
+                    <item android:offset="0.36" android:color="#E5BC8B" />
+                    <item android:offset="0.43" android:color="#FFEBC3" />
+                    <item android:offset="0.51" android:color="#B57E53" />
+                    <item android:offset="0.69" android:color="#71472E" />
+                    <item android:offset="0.88" android:color="#BA875B" />
+                    <item android:offset="1" android:color="#E3B685" />
+                </gradient>
+            </aapt:attr>
+        </path>
+    </group>
+</vector>
