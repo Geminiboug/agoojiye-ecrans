@@ -252,7 +252,7 @@
       if (ui.game === 'etoiles') return back() + '<div style="flex:1;min-height:0"><canvas id="cv"></canvas></div>';
       if (ui.game === 'memoire') return back() + memH();
       if (ui.game === 'quiz') return back() + quizH();
-      return '<div class="games"><button class="gt2" data-act="game" data-v="etoiles"><div class="ic">★</div>Étoiles</button><button class="gt2" data-act="game" data-v="memoire"><div class="ic">◆◇</div>Mémoire</button>' +
+      return '<div class="games"><button class="gt2" data-act="game" data-v="etoiles"><div class="ic">★</div>' + L2('Étoiles', 'Stars') + '</button><button class="gt2" data-act="game" data-v="memoire"><div class="ic">◆◇</div>' + L2('Mémoire', 'Memory') + '</button>' +
         '<button class="gt2" data-act="game" data-v="quiz"><div class="ic">?</div>Quiz</button><button class="gt2" style="opacity:.45" disabled><div class="ic" style="font-size:5cqmin">••••••<br>••••••</div>Awalé · ' + t('soon') + '</button></div>';
     }
     return '';
@@ -273,7 +273,9 @@
   var mem = null;
   function memH() {
     if (!mem) { var s = ['A', 'G', 'O', 'J', 'Y', 'E'].concat(['A', 'G', 'O', 'J', 'Y', 'E']); for (var i = s.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = s[i]; s[i] = s[j]; s[j] = x; } mem = { s: s, up: [], ok: {} }; }
-    return '<div class="mem">' + mem.s.map(function (c, i) { return '<button class="mc' + (mem.ok[i] ? ' ok' : mem.up.indexOf(i) >= 0 ? ' up' : '') + '" data-act="card" data-v="' + i + '">' + c + '</button>'; }).join('') + '</div>';
+    var won = Object.keys(mem.ok).length === mem.s.length;
+    return '<div class="mem">' + mem.s.map(function (c, i) { return '<button class="mc' + (mem.ok[i] ? ' ok' : mem.up.indexOf(i) >= 0 ? ' up' : '') + '" data-act="card" data-v="' + i + '">' + c + '</button>'; }).join('') + '</div>' +
+      (won ? '<div style="display:flex;justify-content:space-between;align-items:center"><span class="fs" style="--f:3.6;color:var(--gold)">' + t('win') + '</span><button class="chip" data-act="memagain" style="flex:none;min-height:36px">' + L2('Rejouer', 'Play again') + '</button></div>' : '');
   }
   function starGame(cv) {
     var ctx = cv.getContext('2d'), W, H, px, stars = [], score = 0, alive = true, last = 0;
@@ -294,7 +296,7 @@
         ctx.fillStyle = i % 2 ? '#fff1cf' : '#dca56f'; ctx.beginPath(); ctx.arc(s.x, s.y, H * 0.03, 0, 6.3); ctx.fill();
         if (s.y > py - H * 0.02 && s.y < py + H * 0.04 && Math.abs(s.x - px) < pw / 2 + H * 0.02) { score++; stars.splice(i, 1); } else if (s.y > H + 20) stars.splice(i, 1);
       }
-      ctx.shadowBlur = 0; ctx.fillStyle = '#aab0d2'; ctx.font = (H * 0.07) + 'px Hanken Grotesk, sans-serif'; ctx.fillText('ATTRAPE LES ÉTOILES', W * 0.03, H * 0.09);
+      ctx.shadowBlur = 0; ctx.fillStyle = '#aab0d2'; ctx.font = (H * 0.07) + 'px Hanken Grotesk, sans-serif'; ctx.fillText(L2('ATTRAPE LES ÉTOILES', 'CATCH THE STARS'), W * 0.03, H * 0.09);
       ctx.fillStyle = '#fff1cf'; ctx.font = (H * 0.16) + 'px Instrument Serif, Georgia, serif'; ctx.textAlign = 'right'; ctx.fillText(String(score), W * 0.97, H * 0.17); ctx.textAlign = 'left';
       requestAnimationFrame(frame);
     }
@@ -405,8 +407,9 @@
     if (a === 'tab') { ui.tab[role] = v; ui.game = null; renderEnt(); }
     else if (a === 'req') { if (!R.req) { R.req = true; sendEv({ type: 'stop_request', stop: cur.idx }); chime(); updReq(); } }
     else if (a === 'play') { togglePlay(); }
-    else if (a === 'game') { ui.game = v || null; mem = null; renderEnt(); }
-    else if (a === 'ans') { qdone = parseInt(v, 10); renderEnt(); }
+    else if (a === 'game') { ui.game = v || null; mem = null; qdone = -1; renderEnt(); }
+    else if (a === 'memagain') { mem = null; renderEnt(); }
+    else if (a === 'ans') { if (qdone >= 0) return; qdone = parseInt(v, 10); renderEnt(); }
     else if (a === 'qnext') { qi++; qdone = -1; renderEnt(); }
     else if (a === 'nextvid') { vidIdx++; renderEnt(); }
     else if (a === 'card') {
@@ -417,7 +420,7 @@
     }
     else if (a === 'start') { cfg.setupDone = true; saveCfg(); closeSetup(); applyCfg(); startData(); mount(); }
     else if (a === 'stab') { ui.stab = v; renderSetup(); }
-    else if (a === 'set') { var p = v.split(':'); if (LOCKED.indexOf(p[0]) >= 0) { toast('Réglage imposé par le créateur'); return; } cfg[p[0]] = p[1]; saveCfg(); applyCfg(); if (p[0] === 'src') startData(); if (p[0] === 'ligne') { R.init = false; R.idx = 0; } renderSetup(); }
+    else if (a === 'set') { var p = v.split(':'); if (LOCKED.indexOf(p[0]) >= 0) { toast(L2('Réglage imposé par le créateur', 'Setting locked by the operator')); return; } cfg[p[0]] = p[1]; saveCfg(); applyCfg(); if (p[0] === 'src') startData(); if (p[0] === 'ligne') { R.init = false; R.idx = 0; } renderSetup(); }
     else if (a === 'adv') { ui.adv = !ui.adv; renderSetup(); }
     else if (a === 'upd') { UPD = { state: 'checking' }; if (NATIVE) AG.checkUpdate(); else setTimeout(function () { window.agjOnUpdate(JSON.stringify({ state: 'uptodate' })); }, 700); renderSetup(); }
     else if (a === 'bt') { cfg.obd = v; saveCfg(); renderSetup(); }
@@ -479,7 +482,7 @@
   }
   function advH() {
     var bt = '';
-    try { if (NATIVE) { var l = JSON.parse(AG.listBt()); bt = l.map(function (d) { return '<button class="chip' + (cfg.obd === d.address ? ' on' : '') + '" data-act="bt" data-v="' + d.address + '">' + esc(d.name) + '</button>'; }).join(''); } } catch (e) {}
+    try { if (NATIVE) { var l = JSON.parse(AG.listBt()); bt = l.map(function (d) { return '<button class="chip' + (cfg.obd === d.address ? ' on' : '') + '" data-act="bt" data-v="' + esc(d.address) + '">' + esc(d.name) + '</button>'; }).join(''); } } catch (e) {}
     function inp(k, lab, type, ph) { return row(lab, '<input type="' + (type || 'text') + '" data-in="' + k + '" value="' + esc(cfg[k] || '') + '" placeholder="' + (ph || '') + '"' + (LOCKED.indexOf(k) >= 0 ? ' disabled' : '') + '>'); }
     return inp('updateUrl', 'URL des mises à jour', 'url', 'https://…/manifest.json') + inp('vehicle', 'Véhicule', 'text', 'AGJ-001') + inp('fleetKey', 'Clé de flotte (écrans liés)', 'text', 'agj') + inp('pin', 'Code PIN (réglages)', 'number', '4 chiffres') +
       row('Boîtier OBD (Bluetooth)', bt ? '<div class="opts" style="grid-template-columns:1fr 1fr">' + bt + '</div>' : '<div class="fs mut" style="--f:3.2">Aucun boîtier appairé. Appairer l’OBD dans les réglages Bluetooth de la tablette.</div>') +
@@ -487,8 +490,15 @@
   }
   function askPin(ok) {
     var o = document.getElementById('overlay');
-    o.innerHTML = '<div class="pin"><div><div class="sp gt fs" style="--f:9">Code PIN</div><input id="pinin" type="password" inputmode="numeric" maxlength="8" autofocus><button class="btn" id="pinok">OK</button></div></div>';
-    document.getElementById('pinok').onclick = function () { if (document.getElementById('pinin').value === cfg.pin) { o.innerHTML = ''; ok(); } else { document.getElementById('pinin').value = ''; toast('Code incorrect'); } };
+    var en = cfg.lang === 'en';
+    o.innerHTML = '<div class="pin"><div><div class="sp gt fs" style="--f:9">' + (en ? 'PIN code' : 'Code PIN') + '</div><input id="pinin" type="password" inputmode="numeric" maxlength="8" autofocus>' +
+      '<div style="display:flex;gap:3cqmin;width:100%"><button class="chip" id="pinno" style="flex:1">' + (en ? 'Cancel' : 'Annuler') + '</button><button class="btn" id="pinok" style="flex:1">OK</button></div></div></div>';
+    var inp = document.getElementById('pinin');
+    function check() { if (inp.value === cfg.pin) { o.innerHTML = ''; ok(); } else { inp.value = ''; toast(en ? 'Wrong code' : 'Code incorrect'); } }
+    document.getElementById('pinok').onclick = check;
+    document.getElementById('pinno').onclick = function () { o.innerHTML = ''; };
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') check(); });
+    try { inp.focus(); } catch (e) {}
   }
   function openSetup() { if (setupOpen) return; var go = function () { setupOpen = true; renderSetup(); }; if (cfg.pin && cfg.setupDone) askPin(go); else go(); }
   function closeSetup() { setupOpen = false; document.getElementById('overlay').innerHTML = ''; }
@@ -503,6 +513,8 @@
   mount();
   startData();
   setInterval(tick, 250);
+  /* thème « auto » : rebasculer jour/nuit sans redémarrer l'écran */
+  setInterval(function () { if (cfg.thm === 'auto') applyCfg(); }, 60000);
   if (!cfg.setupDone) { setupOpen = true; renderSetup(); }
   if (NATIVE) try { AG.ready(); } catch (e) {}
 })();
